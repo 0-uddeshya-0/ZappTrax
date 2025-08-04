@@ -1,0 +1,34 @@
+{
+  "name": "zapptrax-cms",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ZappTrax Content Management System",
+  "scripts": {
+    "build": "strapi build",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi"
+  },
+  "dependencies": {
+    "@strapi/strapi": "4.12.0",
+    "@strapi/plugin-users-permissions": "4.12.0",
+    "@strapi/plugin-i18n": "4.12.0",
+    "@strapi/plugin-content-manager": "4.12.0",
+    "@strapi/plugin-content-type-builder": "4.12.0",
+    "@strapi/plugin-email": "4.12.0",
+    "@strapi/plugin-upload": "4.12.0",
+    "@strapi/provider-upload-local": "4.12.0",
+    "pg": "8.8.0"
+  },
+  "author": {
+    "name": "ZappTrax Team"
+  },
+  "strapi": {
+    "uuid": "zapptrax-cms-uuid"
+  },
+  "engines": {
+    "node": ">=16.0.0 <=20.x.x",
+    "npm": ">=6.0.0"
+  },
+  "license": "MIT"
+}

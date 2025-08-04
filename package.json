@@ -1,0 +1,73 @@
+{
+  "name": "zapptrax-monorepo",
+  "version": "1.0.0",
+  "description": "ZappTrax - AI-Powered Career & Education Roadmap Platform",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend-web",
+    "mobile-app",
+    "cms",
+    "shared"
+  ],
+  "scripts": {
+    "setup": "chmod +x scripts/*.sh && ./scripts/setup.sh",
+    "dev": "./scripts/dev.sh start",
+    "start": "docker-compose up -d",
+    "stop": "docker-compose down",
+    "build": "docker-compose build",
+    "clean": "./scripts/dev.sh clean",
+    "test": "./scripts/dev.sh test",
+    "lint": "./scripts/dev.sh lint",
+    "format": "./scripts/dev.sh format",
+    "db:reset": "./scripts/dev.sh db:reset",
+    "db:seed": "./scripts/dev.sh db:seed",
+    "db:studio": "./scripts/dev.sh db:studio",
+    "mobile": "./scripts/dev.sh mobile",
+    "install:all": "npm install && npm run install:backend && npm run install:frontend && npm run install:mobile && npm run install:cms && npm run install:shared",
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend-web && npm install",
+    "install:mobile": "cd mobile-app && npm install",
+    "install:cms": "cd cms && npm install",
+    "install:shared": "cd shared && npm install && npm run build"
+  },
+  "keywords": [
+    "career",
+    "education",
+    "roadmap",
+    "ai",
+    "mentoring",
+    "learning",
+    "platform"
+  ],
+  "author": "ZappTrax Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.3.1",
+    "typescript": "^5.1.3",
+    "prettier": "^2.8.8",
+    "husky": "^8.0.3",
+    "lint-staged": "^13.2.3"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,css,md}": [
+      "prettier --write"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zapptrax/zapptrax-platform"
+  },
+  "bugs": {
+    "url": "https://github.com/zapptrax/zapptrax-platform/issues"
+  },
+  "homepage": "https://zapptrax.com"
+}

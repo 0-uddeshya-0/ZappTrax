@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  username         String?  @unique
+  firstName        String?
+  lastName         String?
+  dateOfBirth      DateTime?
+  region           String?  // India, EU countries
+  role             UserRole @default(STUDENT)
+  hasParentalConsent Boolean @default(false)
+  parentEmail      String?
+  xpPoints         Int      @default(0)
+  level            Int      @default(1)
+  avatarUrl        String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  profile          UserProfile?
+  roadmaps         UserRoadmap[]
+  achievements     UserAchievement[]
+  mentorProfile    MentorProfile?
+  institutionProfile InstitutionProfile?
+  sessions         UserSession[]
+  qnaHistory       QnAHistory[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  bio           String?
+  interests     String[] // Array of interest tags
+  careerGoals   String[] // Array of career aspirations
+  currentGrade  String?  // For students
+  skills        Json?    // Flexible skill tracking
+  preferences   Json?    // App preferences, notifications etc
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("user_profiles")
+}
+
+model Career {
+  id               String   @id @default(cuid())
+  title            String   @unique
+  description      String
+  category         CareerCategory
+  averageSalary    String?
+  growthOutlook    String?
+  requiredSkills   String[]
+  regions          String[] // Supported regions
+  difficulty       Int      @default(3) // 1-5 scale
+  timeToComplete   String?  // e.g., "4-6 years"
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  roadmapTemplates RoadmapTemplate[]
+  userRoadmaps     UserRoadmap[]
+
+  @@map("careers")
+}
+
+model RoadmapTemplate {
+  id          String   @id @default(cuid())
+  careerId    String
+  title       String
+  description String?
+  region      String   // Specific to region
+  isDefault   Boolean  @default(false)
+  steps       Json     // Ordered array of steps with metadata
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  career      Career   @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  userRoadmaps UserRoadmap[]
+
+  @@map("roadmap_templates")
+}
+
+model UserRoadmap {
+  id                String   @id @default(cuid())
+  userId            String
+  careerId          String
+  templateId        String?
+  title             String
+  currentStep       Int      @default(0)
+  totalSteps        Int
+  progressPercent   Float    @default(0)
+  customSteps       Json?    // AI-modified or user-added steps
+  isCompleted       Boolean  @default(false)
+  targetCompletionDate DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  career            Career   @relation(fields: [careerId], references: [id])
+  template          RoadmapTemplate? @relation(fields: [templateId], references: [id])
+  stepProgress      StepProgress[]
+
+  @@map("user_roadmaps")
+}
+
+model StepProgress {
+  id              String   @id @default(cuid())
+  roadmapId       String
+  stepIndex       Int
+  stepTitle       String
+  isCompleted     Boolean  @default(false)
+  completedAt     DateTime?
+  xpEarned        Int      @default(0)
+  notes           String?
+  attachments     String[] // URLs to uploaded files
+  
+  roadmap         UserRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  
+  @@unique([roadmapId, stepIndex])
+  @@map("step_progress")
+}
+
+model MentorProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  expertise       String[] // Career areas
+  experience      String
+  bio             String
+  hourlyRate      Float?
+  availability    Json?    // Schedule availability
+  rating          Float?   @default(0)
+  totalSessions   Int      @default(0)
+  isVerified      Boolean  @default(false)
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions        MentorSession[]
+  
+  @@map("mentor_profiles")
+}
+
+model InstitutionProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  institutionName String
+  institutionType InstitutionType
+  address         String?
+  website         String?
+  contactInfo     Json?
+  studentsCount   Int?
+  isVerified      Boolean  @default(false)
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students        InstitutionStudent[]
+  
+  @@map("institution_profiles")
+}
+
+model InstitutionStudent {
+  id              String   @id @default(cuid())
+  institutionId   String
+  studentEmail    String
+  enrolledAt      DateTime @default(now())
+  isActive        Boolean  @default(true)
+  
+  institution     InstitutionProfile @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  
+  @@unique([institutionId, studentEmail])
+  @@map("institution_students")
+}
+
+model UserAchievement {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String
+  badgeUrl    String?
+  xpReward    Int
+  earnedAt    DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("user_achievements")
+}
+
+model UserSession {
+  id          String   @id @default(cuid())
+  userId      String
+  sessionData Json
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("user_sessions")
+}
+
+model MentorSession {
+  id          String   @id @default(cuid())
+  mentorId    String
+  studentId   String
+  title       String
+  description String?
+  scheduledAt DateTime
+  duration    Int      // minutes
+  status      SessionStatus @default(SCHEDULED)
+  meetingUrl  String?
+  notes       String?
+  rating      Int?     // 1-5 stars
+  
+  mentor      MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  
+  @@map("mentor_sessions")
+}
+
+model QnAHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  question    String
+  answer      String
+  context     Json?    // Additional context for AI
+  rating      Int?     // User feedback 1-5
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("qna_history")
+}
+
+model ResourceContent {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  contentType ContentType
+  category    String
+  tags        String[]
+  authorId    String?
+  sourceUrl   String?
+  isPublic    Boolean  @default(true)
+  viewCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("resource_content")
+}
+
+// Enums
+enum UserRole {
+  STUDENT
+  PARENT
+  MENTOR
+  INSTITUTION
+  ADMIN
+}
+
+enum CareerCategory {
+  HEALTHCARE
+  TECHNOLOGY
+  FINANCE
+  LEGAL
+  CREATIVE
+  EDUCATION
+  GOVERNMENT
+  ENTREPRENEURSHIP
+  SCIENCE
+  HOSPITALITY
+}
+
+enum InstitutionType {
+  SCHOOL
+  COLLEGE
+  UNIVERSITY
+  COACHING_CENTER
+  CORPORATE
+}
+
+enum SessionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ContentType {
+  ARTICLE
+  VIDEO
+  COURSE
+  BOOK
+  WEBSITE
+  TOOL
+}
